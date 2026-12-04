@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f1">
+<title>Aspekte neu C1 · Lektion 3 Vocabulary Game</title>
+<style>
+  :root{--ink:#15353a;--muted:#667579;--teal:#16776f;--teal-dark:#0f5e58;--mint:#e2f2ed;--paper:#f5f5f1;--card:#fffefa;--line:#e2e5df;--gold:#f4c96a;--rose:#fff0ec;--green:#e9f6ee;--shadow:0 16px 44px rgba(31,61,59,.08)}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 88% 3%,#e2eee7 0,transparent 30rem),var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:3px solid #f0b93f;outline-offset:3px}
+  .shell{max-width:980px;margin:0 auto;padding:24px 22px 48px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:42px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;font-size:.83rem}
+  .brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:var(--teal);color:white;font-weight:900;font-size:1.1rem}
+  .book-tag{font-size:.82rem;font-weight:700;color:var(--muted)}
+  .eyebrow{margin:0 0 10px;color:var(--teal-dark);font-size:.78rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+  h1{max-width:720px;margin:0;font-size:clamp(2.3rem,7vw,4.5rem);line-height:.99;letter-spacing:-.055em}
+  .hero-copy{max-width:620px;color:var(--muted);font-size:1.08rem;margin:18px 0 28px}
+  .panel{background:var(--card);border:1px solid rgba(26,64,61,.1);border-radius:25px;box-shadow:var(--shadow);overflow:hidden}
+  .steps{display:flex;align-items:center;gap:8px;padding:18px 22px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .step{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;color:var(--muted);font-size:.82rem;font-weight:800}
+  .step.active{background:var(--teal);color:white;border-color:var(--teal)}
+  .step.done{background:var(--mint);color:var(--teal-dark);border-color:#cce6dd}
+  .round-head{padding:22px 24px 18px;border-bottom:1px solid var(--line)}
+  .round-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  h2{font-size:1.4rem;line-height:1.2;margin:0;letter-spacing:-.02em}
+  .score-chip{color:var(--muted);font-size:.84rem;font-weight:800;white-space:nowrap}
+  .round-head p{color:var(--muted);margin:7px 0 0}
+  .progress{height:7px;background:#edf0ea;border-radius:99px;margin-top:15px;overflow:hidden}
+  .progress>span{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .25s ease}
+  .body{padding:22px 24px 26px}
+  .notice{display:flex;align-items:flex-start;gap:10px;color:var(--muted);margin:0 0 17px;font-size:.93rem}
+  .notice b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#f0f0e9;color:var(--ink);font-size:.78rem}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .column-title{margin:0 0 8px;color:var(--muted);font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+  .choice-list{display:grid;gap:9px}
+  .choice{width:100%;min-height:54px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--ink);font-weight:750;transition:transform .12s,border-color .12s,background .12s}
+  .choice:hover{transform:translateY(-1px);border-color:#9fc9bd}
+  .choice.selected{border-color:var(--teal);background:var(--mint);box-shadow:0 0 0 2px rgba(22,119,111,.08)}
+  .choice.matched{border-color:#c9dfd2;background:var(--green);color:#386749}
+  .choice.wrong{border-color:#e8a89a;background:var(--rose)}
+  .feedback{min-height:27px;margin:14px 0 0;font-weight:750;color:var(--muted)}
+  .feedback.good{color:#28734d}.feedback.bad{color:#9b4a38}
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+  .btn{border:0;border-radius:999px;padding:11px 18px;background:var(--teal);color:white;font-weight:850;box-shadow:0 5px 12px rgba(22,119,111,.13)}
+  .btn:hover{background:var(--teal-dark)}
+  .btn.secondary{background:#fff;color:var(--teal-dark);border:1px solid #bdd9d0;box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--teal-dark);box-shadow:none;padding-left:8px;padding-right:8px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .small-note{color:var(--muted);font-size:.85rem}
+  .start-card{text-align:center;max-width:650px;margin:0 auto;padding:20px 8px 24px}
+  .round-icon{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 18px;border-radius:24px;background:var(--mint);font-size:2rem}
+  .start-card p{color:var(--muted);max-width:500px;margin:12px auto 20px}
+  .pill-row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:17px 0 22px}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:.8rem;font-weight:750;background:white}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 20px}
+  .bank-word{border:1px solid #cfe0d9;background:#f4faf7;color:var(--teal-dark);border-radius:999px;padding:8px 12px;font-size:.88rem;font-weight:800}
+  .bank-word:hover{background:var(--mint)}
+  .context-card{border:1px solid var(--line);border-radius:19px;background:#fff;padding:21px;margin:12px 0}
+  .context-number{display:inline-grid;place-items:center;width:27px;height:27px;background:#f0f0e9;border-radius:50%;font-size:.82rem;font-weight:900;margin-right:8px}
+  .sentence{font-size:clamp(1.12rem,3.6vw,1.45rem);font-weight:750;line-height:1.55;margin:10px 0}
+  .blank{display:inline-block;min-width:125px;border-bottom:2px dashed #8db8ac;color:var(--teal-dark);padding:0 4px;text-align:center}
+  .answer-row{display:flex;gap:9px;max-width:560px}
+  .answer-row input{min-width:0;flex:1;border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--ink);background:white}
+  .hint-box{margin:11px 0 0;padding:11px 13px;border-radius:12px;background:#fff8e7;color:#665523;font-size:.9rem}
+  .hidden{display:none!important}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:19px 0}
+  .result-card{background:#f6f8f3;border:1px solid var(--line);border-radius:16px;padding:15px}
+  .result-card strong{display:block;font-size:1.7rem;letter-spacing:-.04em}
+  .result-card span{color:var(--muted);font-size:.82rem;font-weight:750}
+  .passed{background:var(--mint);border-color:#cce6dd}
+  .motivation{border-radius:18px;background:#fff8e7;padding:17px 18px;margin:16px 0 18px;color:#3b3a2a}
+  .motivation strong{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:#886b21;margin-bottom:5px}
+  .review{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+  .review summary{cursor:pointer;font-weight:850;color:var(--teal-dark)}
+  .review-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:12px}
+  .review-item{font-size:.9rem}.review-item b{color:var(--ink)}.review-item span{color:var(--muted)}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
+  @media(max-width:600px){.shell{padding:16px 13px 32px}header{margin-bottom:31px}.book-tag{font-size:.72rem;text-align:right}.brand{font-size:.72rem}.brand-mark{width:33px;height:33px}.steps{padding:14px 14px;gap:6px}.step{padding:7px 11px;font-size:.75rem}.round-head{padding:18px 16px 15px}.body{padding:18px 15px 21px}.match-grid{gap:9px}.choice{padding:11px 10px;min-height:58px;font-size:.9rem}.result-grid{grid-template-columns:1fr 1fr}.result-card:last-child{grid-column:1/-1}.answer-row{flex-direction:column}.answer-row .btn{align-self:flex-start}.review-list{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><span class="brand-mark">W</span> Wortschatz Werkstatt</div>
+    <div class="book-tag">Aspekte neu C1 · Lektion 3</div>
+  </header>
+  <section class="hero">
+    <p class="eyebrow">An die Arbeit! · match & learn</p>
+    <h1>A little practice.<br>A lot more confidence.</h1>
+    <p class="hero-copy">Ten useful chapter words, three calm rounds. No timer, no penalties—just practice at your own pace.</p>
+  </section>
+  <section class="panel" aria-label="Vocabulary game">
+    <nav class="steps" aria-label="Game rounds">
+      <span class="step active" id="step1">1 · Match</span>
+      <span class="step" id="step2">2 · Fill in</span>
+      <span class="step" id="step3">3 · Your tally</span>
+    </nav>
+    <div id="content" aria-live="polite"></div>
+  </section>
+  <footer>Made for a little German practice every day · Kein Stress, Schritt für Schritt.</footer>
+</div>
+<script>
+(() => {
+  const VOCAB = [
+    {id:'anstreben', word:'anstreben', meaning:'to aim for; aspire to', answer:'anstreben', hint:'A verb often used with a goal, position, or degree.', context:'Sie möchte eine leitende Position ___ .', insert:'anstreben', sentence:'Sie möchte eine leitende Position anstreben.'},
+    {id:'lueckenlos', word:'lückenlos', meaning:'complete; without gaps', answer:'lückenlos', hint:'Think of a CV with no missing dates.', context:'Bitte ergänzen Sie alle fehlenden Daten, damit Ihr Lebenslauf ___ ist.', insert:'lückenlos', sentence:'Bitte ergänzen Sie alle fehlenden Daten, damit Ihr Lebenslauf lückenlos ist.'},
+    {id:'verplempern', word:'verplempern', meaning:'to waste (especially time)', answer:'verplempern', hint:'A casual verb for wasting time on something unimportant.', context:'Er möchte keine Zeit mit unnötigen E-Mails ___ .', insert:'verplempern', sentence:'Er möchte keine Zeit mit unnötigen E-Mails verplempern.'},
+    {id:'darlegung', word:'die Darlegung', meaning:'explanation; presentation of reasons', answer:'Darlegung', hint:'A clear, structured explanation of something.', context:'Ihre klare ___ der Gründe überzeugte den Ausschuss.', insert:'Darlegung', sentence:'Ihre klare Darlegung der Gründe überzeugte den Ausschuss.'},
+    {id:'gemein', word:'etwas mit jemandem/etwas gemein haben', meaning:'to have something in common', answer:'gemein', hint:'In this sentence, the word comes after “haben”.', context:'Beide Bewerber haben dieselbe Leidenschaft für Technik ___ .', insert:'gemein', sentence:'Beide Bewerber haben dieselbe Leidenschaft für Technik gemein.'},
+    {id:'beruhen', word:'beruhen auf + Dativ', meaning:'to be based on', answer:'beruhen', hint:'A decision can be based on facts or experience.', context:'Die Entscheidung soll auf nachvollziehbaren Fakten ___ .', insert:'beruhen', sentence:'Die Entscheidung soll auf nachvollziehbaren Fakten beruhen.'},
+    {id:'phrasenhaft', word:'phrasenhaft', meaning:'formulaic; clichéd', answer:'phrasenhaft', hint:'An answer that sounds like a stock phrase, not personal.', context:'Seine Antwort klang ___ und wenig persönlich.', insert:'phrasenhaft', sentence:'Seine Antwort klang phrasenhaft und wenig persönlich.'},
+    {id:'abraten', word:'abraten von + Dativ', meaning:'to advise against', answer:'abraten', hint:'Someone may do this before you make a risky choice.', context:'Der Professor wollte ihr von einem übereilten Studienwechsel ___ .', insert:'abraten', sentence:'Der Professor wollte ihr von einem übereilten Studienwechsel abraten.'},
+    {id:'neuorientierung', word:'die Neuorientierung', meaning:'a change of direction; career change', answer:'Neuorientierung', hint:'A fresh direction after years in the same field.', context:'Nach zehn Jahren im selben Beruf suchte sie eine berufliche ___ .', insert:'Neuorientierung', sentence:'Nach zehn Jahren im selben Beruf suchte sie eine berufliche Neuorientierung.'},
+    {id:'ablenkung', word:'die Ablenkung', meaning:'distraction', answer:'Ablenkung', hint:'Something that makes it harder to concentrate.', context:'Das Handy auf dem Tisch ist eine ständige ___ beim Lernen.', insert:'Ablenkung', sentence:'Das Handy auf dem Tisch ist eine ständige Ablenkung beim Lernen.'}
+  ];
+  const $ = (s, root=document) => root.querySelector(s);
+  const content = $('#content');
+  const stepEls = [$('#step1'), $('#step2'), $('#step3')];
+  const state = {round:0, words:[], matchSet:0, selected:null, matched:new Set(), tried:{}, matchFirst:new Set(), contextIndex:0, clozeTried:{}, clozeFirst:new Set(), answers:{}, hintShown:false};
+  const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const normalize = s => String(s).toLocaleLowerCase('de-DE').trim().replace(/[.,!?;:]/g,'').replace(/\s+/g,' ');
+  function setSteps(){stepEls.forEach((el,i)=>{el.className='step'+(i+1===state.round?' active':i+1<state.round?' done':'')})}
+  function head(title, subtitle, progress, chip=''){
+    return `<div class="round-head"><div class="round-top"><h2>${title}</h2><span class="score-chip">${chip}</span></div><p>${subtitle}</p><div class="progress" aria-label="Progress"><span style="width:${progress}%"></span></div></div>`;
+  }
+  function start(){
+    state.words = shuffle(VOCAB); state.round=1; state.matchSet=0; state.selected=null; state.matched=new Set(); state.tried={}; state.matchFirst=new Set(); state.contextIndex=0; state.clozeTried={}; state.clozeFirst=new Set(); state.answers={}; state.hintShown=false; render();
+  }
+  function render(){setSteps(); if(state.round===0) renderStart(); else if(state.round===1) renderMatch(); else if(state.round===2) renderCloze(); else renderResults();}
+  function renderStart(){
+    content.innerHTML=`${head('Ready for a gentle word workout?','Pick up ten chapter words in three relaxed rounds.',0,'10 words · about 10 minutes')}<div class="body"><div class="start-card"><div class="round-icon" aria-hidden="true">🧩</div><h2>Small steps count.</h2><p>First, match words and meanings in sets of five. Then use the words in short work-life situations. At the end, see how many you passed on the first try.</p><div class="pill-row"><span class="pill">Optional hints</span><span class="pill">No timer</span><span class="pill">No penalties</span></div><button class="btn" id="startBtn">Start the game</button></div></div>`;
+    $('#startBtn').addEventListener('click',start);
+  }
+  function renderMatch(){
+    const group=state.words.slice(state.matchSet*5,state.matchSet*5+5);
+    const activeIds=new Set(group.map(w=>w.id));
+    const doneInSet=group.filter(w=>state.matched.has(w.id)).length;
+    const meanings=shuffle(group);
+    const wordsHtml=shuffle(group).map(w=>`<button class="choice ${state.matched.has(w.id)?'matched':''} ${state.selected===w.id?'selected':''}" data-word="${w.id}" ${state.matched.has(w.id)?'disabled':''}>${esc(w.word)}</button>`).join('');
+    const meaningsHtml=meanings.map(w=>`<button class="choice ${state.matched.has(w.id)?'matched':''}" data-meaning="${w.id}" ${state.matched.has(w.id)?'disabled':''}>${esc(w.meaning)}</button>`).join('');
+    const allDone=doneInSet===5;
+    const isLast=state.matchSet===1;
+    content.innerHTML=`${head('Round 1 · Easy matching','Tap a German word, then tap its English meaning. Just five pairs at a time.',doneInSet*10+state.matchSet*50,`${state.matched.size} of 10 matched`)}<div class="body"><p class="notice"><b>${state.matchSet+1}</b><span>Set ${state.matchSet+1} of 2. Take your time. If a pair is wrong, simply try again.</span></p><div class="match-grid"><div><p class="column-title">Deutsch</p><div class="choice-list">${wordsHtml}</div></div><div><p class="column-title">English</p><div class="choice-list">${meaningsHtml}</div></div></div><p class="feedback" id="matchFeedback" role="status">${state.selected?'Now choose the matching meaning.':'Choose any German word to begin.'}</p><div class="controls">${allDone?`<button class="btn" id="nextSet">${isLast?'Start Round 2':'Next set'}</button>`:`<button class="btn secondary" id="hintBtn">Show a hint</button>`}<span class="small-note">First-try correct matches count toward your score.</span></div><div id="hintBox" class="hint-box hidden"></div></div>`;
+    content.querySelectorAll('[data-word]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.word; renderMatch();}));
+    content.querySelectorAll('[data-meaning]').forEach(b=>b.addEventListener('click',()=>chooseMeaning(b.dataset.meaning)));
+    if(!allDone){$('#hintBtn').addEventListener('click',showMatchHint);}
+    else $('#nextSet').addEventListener('click',()=>{if(isLast){state.round=2;state.contextIndex=0;state.hintShown=false;}else{state.matchSet++;state.selected=null;}render();});
+  }
+  function chooseMeaning(id){
+    if(!state.selected)return;
+    const word=state.selected;
+    state.tried[word]=(state.tried[word]||0)+1;
+    if(word===id){state.matched.add(word);if(state.tried[word]===1)state.matchFirst.add(word);state.selected=null;renderMatch();const f=$('#matchFeedback');if(f){f.textContent=state.tried[word]===1?'That’s it! Nice match.':'Correct—good recovery!';f.className='feedback good';}}
+    else{renderMatch();const f=$('#matchFeedback');if(f){f.textContent='Not quite, but no points lost. Try another meaning.';f.className='feedback bad';}const wrong=content.querySelector(`[data-meaning="${id}"]`);if(wrong){wrong.classList.add('wrong');setTimeout(()=>wrong.classList.remove('wrong'),420);}}
+  }
+  function showMatchHint(){
+    const id=state.selected || state.words[state.matchSet*5].id;
+    const w=state.words.find(x=>x.id===id);
+    const box=$('#hintBox');box.textContent=`Hint: ${w.hint}`;box.classList.remove('hidden');
+  }
+  function renderCloze(){
+    const index=state.contextIndex;
+    const w=state.words[index];
+    if(!w){state.round=3;renderResults();return;}
+    const blockStart=Math.floor(index/5)*5;
+    const bank=shuffle(state.words.slice(blockStart,blockStart+5));
+    const blockNumber=Math.floor(index/5)+1;
+    const sentence=esc(w.context).replace('___',`<span class="blank" id="sentenceBlank">${state.answers[w.id]?esc(state.answers[w.id]):'________'}</span>`);
+    const bankHtml=bank.map(x=>`<button class="bank-word" data-bank="${x.id}" type="button">${esc(x.word)}</button>`).join('');
+    const complete=index===9;
+    content.innerHTML=`${head('Round 2 · Fill in the blank','Read the situation, then choose a word from the small bank or type it in.',index*10,`${index+1} of 10`)}<div class="body"><p class="notice"><b>${blockNumber}</b><span>Word bank ${blockNumber} of 2. One sentence at a time; hints are always okay.</span></p><div class="context-card"><p class="column-title">Situation ${index+1}</p><p class="sentence">${sentence}</p><div class="bank" aria-label="Word bank">${bankHtml}</div><div class="answer-row"><input id="answerInput" autocomplete="off" aria-label="Your German word" placeholder="Type the missing word" value="${esc(state.answers[w.id]||'')}"><button class="btn" id="checkBtn">Check</button></div><p class="feedback" id="clozeFeedback" role="status"></p><button class="btn ghost" id="clozeHint">Need a hint?</button><div id="clozeHintBox" class="hint-box hidden">Hint: ${esc(w.hint)}</div></div><div class="controls"><button class="btn ${complete?'':'hidden'}" id="finishBtn">See my tally</button><button class="btn ${complete?'hidden':'secondary'}" id="nextQ">Next word</button><span class="small-note">Try as often as you like. Only your first answer affects the tally.</span></div></div>`;
+    content.querySelectorAll('[data-bank]').forEach(b=>b.addEventListener('click',()=>{const chosen=state.words.find(x=>x.id===b.dataset.bank);$('#answerInput').value=chosen.insert;$('#answerInput').focus();}));
+    $('#checkBtn').addEventListener('click',checkCloze);
+    $('#answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkCloze();});
+    $('#clozeHint').addEventListener('click',()=>$('#clozeHintBox').classList.toggle('hidden'));
+    if(complete) $('#finishBtn').addEventListener('click',()=>{state.round=3;render();});
+    else $('#nextQ').addEventListener('click',()=>{if(state.answers[w.id]===undefined){$('#clozeFeedback').textContent='Check this word first, then you can continue.';$('#clozeFeedback').className='feedback bad';return;}state.contextIndex++;state.hintShown=false;render();});
+  }
+  function checkCloze(){
+    const w=state.words[state.contextIndex];const input=$('#answerInput');const value=normalize(input.value);
+    if(!value){$('#clozeFeedback').textContent='Choose a word from the bank or type one first.';$('#clozeFeedback').className='feedback bad';return;}
+    const expected=normalize(w.answer);const accepted=[expected,normalize(w.insert),normalize(w.word.replace(/^die |^der |^das /,''))];
+    const ok=accepted.includes(value);
+    if(!ok){state.clozeTried[w.id]=(state.clozeTried[w.id]||0)+1;state.answers[w.id]=input.value;$('#clozeFeedback').textContent='Not quite. No penalty—try again or open a hint.';$('#clozeFeedback').className='feedback bad';return;}
+    const prior=state.clozeTried[w.id]||0;if(prior===0)state.clozeFirst.add(w.id);state.clozeTried[w.id]=prior+1;state.answers[w.id]=w.insert;
+    $('#clozeFeedback').textContent=prior===0?'Correct on the first try!':'Correct—nice persistence!';$('#clozeFeedback').className='feedback good';$('#sentenceBlank').textContent=w.insert;$('#checkBtn').disabled=true;input.disabled=true;
+  }
+  function renderResults(){
+    const passed=state.words.filter(w=>state.matchFirst.has(w.id)&&state.clozeFirst.has(w.id)).length;
+    const matchScore=state.matchFirst.size;const clozeScore=state.clozeFirst.size;const total=matchScore+clozeScore;
+    let german=passed===10?'Großartig! Du hast heute zehn Wörter sicher gemeistert. Morgen geht’s mit frischer Energie weiter!':passed>=6?'Stark gemacht! Dein Wortschatz wächst Schritt für Schritt. Morgen schaffst du noch mehr!':passed>=1?'Gut gemacht! Übung macht sicher. Morgen wartet die nächste kleine Erfolgsgeschichte auf dich!':'Du bist drangeblieben, und das zählt. Morgen wird’s mit jedem Wort leichter!';
+    content.innerHTML=`${head('Round 3 · Your tally','You made it through the game—nice work showing up for your German.',100,'Session complete')}<div class="body"><div class="result-grid"><div class="result-card passed"><strong>${passed}/10</strong><span>words passed both rounds</span></div><div class="result-card"><strong>${matchScore}/10</strong><span>matching · first try</span></div><div class="result-card"><strong>${clozeScore}/10</strong><span>context · first try</span></div></div><p class="small-note">That’s ${total} correct first answers out of 20. Hints and retries never cost points.</p><div class="motivation"><strong>Für morgen</strong><span>${german}</span></div><div class="controls"><button class="btn" id="playAgain">Play another round</button></div><details class="review"><summary>Review today’s ten words</summary><div class="review-list">${state.words.map(w=>`<div class="review-item"><b>${esc(w.word)}</b><br><span>${esc(w.meaning)}</span></div>`).join('')}</div></details></div>`;
+    $('#playAgain').addEventListener('click',start);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
